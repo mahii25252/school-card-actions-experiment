@@ -1,0 +1,53 @@
+name: School card extraction benchmark
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      LLAMA_RELEASE: b12977
+      LLAMA_SHA: 59087e9af2e630a53bc41949c297b69a34d8c2b5aa6b60e1aa1fe11804d0a76b
+      MODEL_REVISION: bc640142c66e1fdd12af0bd68f40445458f3869b
+      MODEL_SHA: 7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Prepare extraction dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/benchmark-venv"
+          "$RUNNER_TEMP/benchmark-venv/bin/pip" install -r requirements.txt
+      - name: Fetch official source pages
+        run: |
+          "$RUNNER_TEMP/benchmark-venv/bin/python" benchmark.py --fetch-only
+      - name: Run Qwen3 4B on the runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/llama"
+          curl -fLsS --retry 2 --max-time 240 \
+            "https://github.com/ggml-org/llama.cpp/releases/download/$LLAMA_RELEASE/llama-$LLAMA_RELEASE-bin-ubuntu-x64.tar.gz" \
+            -o "$RUNNER_TEMP/llama.tar.gz"
+          printf '%s  %s\n' "$LLAMA_SHA" "$RUNNER_TEMP/llama.tar.gz" | sha256sum -c
+          tar -xzf "$RUNNER_TEMP/llama.tar.gz" -C "$RUNNER_TEMP/llama"
+          curl -fLsS --retry 2 --max-time 360 \
+            "https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/$MODEL_REVISION/Qwen3-4B-Q4_K_M.gguf?download=true" \
+            -o "$RUNNER_TEMP/qwen3.gguf"
+          printf '%s  %s\n' "$MODEL_SHA" "$RUNNER_TEMP/qwen3.gguf" | sha256sum -c
+          server=$(find "$RUNNER_TEMP/llama" -type f -name llama-server -print -quit)
+          "$server" --model "$RUNNER_TEMP/qwen3.gguf" --host 127.0.0.1 --port 18081 \
+            --ctx-size 8192 --threads "$(nproc)" --n-gpu-layers 0 --parallel 1 \
+            --reasoning off > "$RUNNER_TEMP/llama.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..90}; do
+            if curl -fs http://127.0.0.1:18081/health > /dev/null; then break; fi
+            if ! kill -0 "$server_pid" 2>/dev/null; then cat "$RUNNER_TEMP/llama.log"; exit 1; fi
+            sleep 2
+          done
+          curl -fs http://127.0.0.1:18081/health > /dev/null
+          "$RUNNER_TEMP/benchmark-venv/bin/python" benchmark.py
