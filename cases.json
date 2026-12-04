@@ -1,0 +1,60 @@
+[
+  {
+    "id": "oic-detail",
+    "url": "https://oic-ok.ac.jp/7531",
+    "target": "岡山情報ビジネス学院のゲーム・VRクリエイター学科プログラマーコース。2026年7月25日の体験だけ。",
+    "status": "ready",
+    "checks": ["Unity", "3D", "ゲーム", "作る|制作|作成"],
+    "forbidden": ["7月18日|7/18|マリオ"]
+  },
+  {
+    "id": "ous-detail",
+    "url": "https://www.ous.ac.jp/experiment2026/",
+    "target": "岡山理科大学の画像処理プログラミング体験。別コースの内容を混ぜない。",
+    "status": "ready",
+    "checks": ["カメラ", "画像|写真", "AI", "加工|見分け|認識|判別"],
+    "forbidden": ["3Dセンサ|香料|血液"]
+  },
+  {
+    "id": "shujitsu-report",
+    "url": "https://www.shujitsu.ac.jp/news/detail/6508",
+    "target": "就実大学のオープンキャンパスで総合歴史学科が行った、日本史コースのワークショップ。社会学のゼミ体験は対象外。",
+    "status": "ready",
+    "checks": ["くずし字", "古文書", "解読|読み解|読[むん]|読みに|読ん"],
+    "forbidden": ["スポーツ|ジェンダー"]
+  },
+  {
+    "id": "opu-detail",
+    "url": "https://www.oka-pu.ac.jp/information/88956/",
+    "target": "岡山県立大学の工芸工業デザイン学科。11月7日のデッサン体験のうち未経験者コース。",
+    "status": "ready",
+    "checks": ["鉛筆", "削", "デッサン"],
+    "forbidden": ["入試で|出題されたモチーフ|(?<!未)経験者向け"]
+  },
+  {
+    "id": "kawasaki-table",
+    "url": "https://w.kawasaki-m.ac.jp/exam/experience/",
+    "target": "川崎医療福祉大学の大学体験型イベント。臨床心理学科の体験のみ。",
+    "status": "ready",
+    "checks": ["模擬実験", "レポート", "発表"],
+    "forbidden": ["医療機器|栄養|デッサン"]
+  },
+  {
+    "id": "oic-overview",
+    "url": "https://oic-ok.ac.jp/open_campus",
+    "target": "岡山情報ビジネス学院のゲーム・VRクリエイター学科プログラマーコース。2026年7月25日の体験だけ。",
+    "status": "needs_review"
+  },
+  {
+    "id": "opu-overview",
+    "url": "https://www.oka-pu.ac.jp/exam/page-16205/page-562/",
+    "target": "岡山県立大学の工芸工業デザイン学科。11月7日のデッサン体験のうち未経験者コース。",
+    "status": "needs_review"
+  },
+  {
+    "id": "kawasaki-overview",
+    "url": "https://w.kawasaki-m.ac.jp/exam/opencampus/",
+    "target": "川崎医療福祉大学の大学体験型イベント。臨床心理学科の体験のみ。",
+    "status": "needs_review"
+  }
+]
